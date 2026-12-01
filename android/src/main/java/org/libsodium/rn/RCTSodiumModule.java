@@ -182,11 +182,11 @@ public class RCTSodiumModule extends NativeSodiumSpec {
         }
     }
 
-    public WritableMap getCipherData(byte[] iv, byte[] salt, int length, String hash, byte[] cipher) {
+    public WritableMap getCipherData(byte[] iv, byte[] salt, long length, String hash, byte[] cipher) {
         WritableMap args = Arguments.createMap();
         args.putString("iv", Base64.encodeToString(iv, variant));
         args.putString("salt", Base64.encodeToString(salt, variant));
-        args.putInt("length", length);
+        args.putDouble("length", length);
 
         if (cipher != null) {
             args.putString("cipher", Base64.encodeToString(cipher, variant));
@@ -388,9 +388,9 @@ public class RCTSodiumModule extends NativeSodiumSpec {
 
                 long length = Transform(state, inputStream, outputStream, CHUNK_SIZE, false);
 
-                WritableMap map = getCipherData(header, salt, (int) length, hash, null);
+                WritableMap map = getCipherData(header, salt, length, hash, null);
                 map.putInt("chunkSize", 512 * 1024);
-                map.putInt("size", (int) length);
+                map.putDouble("size", length);
 
                 p.resolve(map);
 

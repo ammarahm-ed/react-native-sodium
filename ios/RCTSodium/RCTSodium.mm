@@ -445,13 +445,13 @@ RCT_EXPORT_METHOD(hashFile:(NSDictionary *)data resolve: (RCTPromiseResolveBlock
     
     long chunk_size = 512 * 1024;
     
-    double totalChunks = fmax(ceilf((float)length.longLongValue/(float)chunk_size), 1);
+    long long totalChunks = MAX((length.longLongValue + chunk_size - 1) / chunk_size, 1);
     
     uint8_t * buffer = (uint8_t *) malloc(chunk_size);
     
     for (int i=0;i < totalChunks;i++) {
         long start = i * chunk_size;
-        int end = fmin(start + chunk_size, length.longLongValue);
+        long end = fmin(start + chunk_size, length.longLongValue);
         long chunk_length = end - start;
         
         long read = [self readFully:inputStream into:buffer length:chunk_length];
@@ -565,7 +565,7 @@ RCT_EXPORT_METHOD(hashFile:(NSDictionary *)data resolve: (RCTPromiseResolveBlock
     
     unsigned long long length = inputLength.longLongValue;
     
-    double totalChunks = fmax(ceilf((float)length/(float)chunkSize), 1);
+    long long totalChunks = MAX((long long)((length + chunkSize - 1) / chunkSize), 1);
     
     uint8_t * buffer = (uint8_t *) malloc(chunkSize);
     unsigned long max_output_chunk_length =  decrypt ? chunkSize - crypto_secretstream_xchacha20poly1305_abytes() :  chunkSize + crypto_secretstream_xchacha20poly1305_abytes();
